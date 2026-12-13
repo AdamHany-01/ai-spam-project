@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Spam filtering with explicit rules | Project 3</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="sitebar"><div class="wrap"><span class="brand">Spam Filter Lab</span><nav class="tabs" aria-label="Project pages"><a href="index.html" aria-current="page">Task 1 · Rules</a><a href="ml.html">Task 2 · ML</a></nav></div></header>
+<main>
+<header class="hero"><div class="wrap"><div class="kicker"><span>PROJECT 3 / TASK 1</span><span class="tag">WORKING DRAFT</span></div><h1>Spam filtering with explicit rules</h1><p class="lede">How do you build a spam filter when the programmer writes the rules by hand?</p><a class="jump" href="#flow">See the flowchart <span aria-hidden="true">↓</span></a></div></header>
+<div class="wrap sheet">
+<section class="panel"><span class="label">THE CONCEPT</span><h2>What is artificial intelligence (AI)?</h2><p>Artificial intelligence (AI) is the field of building systems that perform tasks usually associated with human intelligence, such as understanding language or recognising patterns. Sorting spam is a problem with more than one solution. This page starts with traditional programming.</p></section>
+<section class="panel"><span class="label">THE SAME SPAM PROBLEM</span><h2>Try a hand-written rule set</h2><p>A spam filter tries to separate unwanted emails from messages a reader wants to keep. In this example, the programmer sets the conditions and the cutoff by hand. There is no model to train.</p>
+<pre><code>score = 0
+if sender_not_in_contacts:
+    score += 1
+if subject_mentions_prize:
+    score += 1
+if message_has_short_link:
+    score += 1
+
+if score &gt;= 2: return "spam"
+return "not spam"</code></pre>
+<p class="note">Toy rules, not a real spam filter. A single clue is not enough to mark an email as spam in this example.</p><div class="examples"><div class="mini"><h3>Email A: “You won a prize!”</h3><p>An unknown sender, a prize in the subject line, and a shortened link.</p></div><div class="mini"><h3>Email B: “Project deadline”</h3><p>A teacher who is already in the contact list, and no links.</p></div></div><p class="note">Under these rules, Email A scores 3 and goes to spam. Email B scores 0 and stays in the inbox.</p></section>
+<section class="panel" id="flow"><span class="label">INPUT → BUILD → CHECK → OUTPUT</span><h2>Classification flowchart</h2><p class="note">The two flowcharts use the same four stages. Compare what the programmer does at each stage.</p><ol class="diagram"><li class="step"><span class="num">Input</span><h3>Receive an email</h3><p>Read the sender, subject line and links.</p><p class="action"><strong>Programmer:</strong> Decides which clues to check.</p></li>
+<li class="step"><span class="num">Build</span><h3>Write the rules</h3><p>Give each matching condition one point. Choose the cutoff.</p><p class="action"><strong>Programmer:</strong> Writes each condition and sets the cutoff.</p></li>
+<li class="step"><span class="num">Check</span><h3>Run the rules and check the results</h3><p>Add up the points and try the rules on emails with known labels.</p><p class="action"><strong>Programmer:</strong> Checks mistakes and revises the rules if needed.</p></li>
+<li class="step"><span class="num">Output</span><h3>Classify the email</h3><p>A score of 2 or higher means spam; anything lower means not spam.</p><p class="action"><strong>Programmer:</strong> Checks for errors after the filter is in use.</p><div class="outputs"><span>Spam</span><span>Not spam</span></div></li></ol></section>
+<section class="panel"><span class="label">STUDENT WORK</span><h2>Write your analysis</h2><aside class="todo"><strong>YOUR TURN · Where rules break</strong><p>Invent a real-looking message these rules would misclassify and explain why it gets the wrong score.</p></aside><aside class="todo"><strong>YOUR TURN · The programmer’s role</strong><p>Pick a rule or cutoff you would change after seeing a mistake, and explain the trade-off.</p></aside></section>
+<section class="panel"><span class="label">RESEARCH</span><h2>Starting sources</h2><ul class="refs"><li><a href="https://www.ibm.com/think/topics/artificial-intelligence">IBM: What is artificial intelligence?</a></li></ul><aside class="todo"><strong>YOUR TURN · Sources</strong><p>Add a source you read and say which claim it supports.</p></aside></section>
+</div></main>
+<footer class="foot"><div class="wrap"><span>Project 3 · AI, ML, DL and GenAI</span><a class="next" href="ml.html">Task 2: Machine learning<span aria-hidden="true"> →</span></a></div></footer>
+</body></html>
