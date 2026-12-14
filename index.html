@@ -1,30 +1,324 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Spam filtering with explicit rules | Project 3</title><link rel="stylesheet" href="style.css"></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Spam filtering with explicit rules | Project 3</title>
+<meta name="description" content="Task 1: build a spam filter where the programmer writes the rules by hand, then find where the rules break.">
+<link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header class="sitebar"><div class="wrap"><span class="brand">Spam Filter Lab</span><nav class="tabs" aria-label="Project pages"><a href="index.html" aria-current="page">Task 1 · Rules</a><a href="ml.html">Task 2 · ML</a></nav></div></header>
-<main>
-<header class="hero"><div class="wrap"><div class="kicker"><span>PROJECT 3 / TASK 1</span><span class="tag">WORKING DRAFT</span></div><h1>Spam filtering with explicit rules</h1><p class="lede">How do you build a spam filter when the programmer writes the rules by hand?</p><a class="jump" href="#flow">See the flowchart <span aria-hidden="true">↓</span></a></div></header>
-<div class="wrap sheet">
-<section class="panel"><span class="label">THE CONCEPT</span><h2>What is artificial intelligence (AI)?</h2><p>Artificial intelligence (AI) is the field of building systems that perform tasks usually associated with human intelligence, such as understanding language or recognising patterns. Sorting spam is a problem with more than one solution. This page starts with traditional programming.</p></section>
-<section class="panel"><span class="label">THE SAME SPAM PROBLEM</span><h2>Try a hand-written rule set</h2><p>A spam filter tries to separate unwanted emails from messages a reader wants to keep. In this example, the programmer sets the conditions and the cutoff by hand. There is no model to train.</p>
-<pre><code>score = 0
-if sender_not_in_contacts:
-    score += 1
-if subject_mentions_prize:
-    score += 1
-if message_has_short_link:
-    score += 1
 
-if score &gt;= 2: return "spam"
-return "not spam"</code></pre>
-<p class="note">Toy rules, not a real spam filter. A single clue is not enough to mark an email as spam in this example.</p><div class="examples"><div class="mini"><h3>Email A: “You won a prize!”</h3><p>An unknown sender, a prize in the subject line, and a shortened link.</p></div><div class="mini"><h3>Email B: “Project deadline”</h3><p>A teacher who is already in the contact list, and no links.</p></div></div><p class="note">Under these rules, Email A scores 3 and goes to spam. Email B scores 0 and stays in the inbox.</p></section>
-<section class="panel" id="flow"><span class="label">INPUT → BUILD → CHECK → OUTPUT</span><h2>Classification flowchart</h2><p class="note">The two flowcharts use the same four stages. Compare what the programmer does at each stage.</p><ol class="diagram"><li class="step"><span class="num">Input</span><h3>Receive an email</h3><p>Read the sender, subject line and links.</p><p class="action"><strong>Programmer:</strong> Decides which clues to check.</p></li>
-<li class="step"><span class="num">Build</span><h3>Write the rules</h3><p>Give each matching condition one point. Choose the cutoff.</p><p class="action"><strong>Programmer:</strong> Writes each condition and sets the cutoff.</p></li>
-<li class="step"><span class="num">Check</span><h3>Run the rules and check the results</h3><p>Add up the points and try the rules on emails with known labels.</p><p class="action"><strong>Programmer:</strong> Checks mistakes and revises the rules if needed.</p></li>
-<li class="step"><span class="num">Output</span><h3>Classify the email</h3><p>A score of 2 or higher means spam; anything lower means not spam.</p><p class="action"><strong>Programmer:</strong> Checks for errors after the filter is in use.</p><div class="outputs"><span>Spam</span><span>Not spam</span></div></li></ol></section>
-<section class="panel"><span class="label">STUDENT WORK</span><h2>Write your analysis</h2><aside class="todo"><strong>YOUR TURN · Where rules break</strong><p>Invent a real-looking message these rules would misclassify and explain why it gets the wrong score.</p></aside><aside class="todo"><strong>YOUR TURN · The programmer’s role</strong><p>Pick a rule or cutoff you would change after seeing a mistake, and explain the trade-off.</p></aside></section>
-<section class="panel"><span class="label">RESEARCH</span><h2>Starting sources</h2><ul class="refs"><li><a href="https://www.ibm.com/think/topics/artificial-intelligence">IBM: What is artificial intelligence?</a></li></ul><aside class="todo"><strong>YOUR TURN · Sources</strong><p>Add a source you read and say which claim it supports.</p></aside></section>
-</div></main>
-<footer class="foot"><div class="wrap"><span>Project 3 · AI, ML, DL and GenAI</span><a class="next" href="ml.html">Task 2: Machine learning<span aria-hidden="true"> →</span></a></div></footer>
-</body></html>
+<header class="sitebar">
+  <div class="wrap">
+    <span class="brand">Spam Filter Lab</span>
+    <nav class="tabs" aria-label="Project pages">
+      <a href="index.html" aria-current="page">Task 1 · Rules</a>
+      <a href="ml.html">Task 2 · ML</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <header class="hero">
+    <div class="wrap">
+      <p class="kicker"><span>PROJECT 3 / TASK 1</span><span class="tag">EXPLICIT RULES</span></p>
+      <h1>Spam filtering with explicit rules</h1>
+      <p class="lede">How do you build a spam filter when the programmer writes the rules by hand? Run one below and watch where it breaks.</p>
+      <a class="jump" href="#filter">Run the filter <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <div class="wrap sheet">
+
+    <!-- ============ 1. INSPECTOR ============ -->
+    <section class="panel reveal" id="filter">
+      <span class="label">THE FILTER</span>
+      <h2>Run the filter yourself</h2>
+      <p class="note">Pick an email. Three hand-written rules check it one at a time, and the score adds up. Then the cutoff decides: spam, or inbox.</p>
+
+      <div class="inspector">
+        <div class="inbox" role="group" aria-label="Inbox: four emails">
+
+          <button class="mailcard" type="button" data-email="scam" aria-pressed="false">
+            <span class="mc-top">
+              <span class="mc-from">definitlyNOT.a.scammer@example.com</span>
+            </span>
+            <span class="mc-subject">YOU WON IN OUR SHUFFLE!</span>
+            <span class="mc-snippet">Dear customer, we would like to inform you that you won a free Macbook in our shuffle!</span>
+            <span class="mc-foot">
+              <span class="mc-score">score 1</span>
+              <span class="chip chip--inbox" data-verdict="scam">Inbox</span>
+              <span class="chip chip--wrong" data-wrong="scam" hidden>Wrong</span>
+            </span>
+          </button>
+
+          <button class="mailcard" type="button" data-email="friend" aria-pressed="false">
+            <span class="mc-top">
+              <span class="mc-from">ibrahim.mohamed@example.com</span>
+            </span>
+            <span class="mc-subject">I JUST WON A PRIZE AT SCHOOL!!</span>
+            <span class="mc-snippet">Hey Adam! I just won a prize at school! We had a big event and after i participated i won a prize!</span>
+            <span class="mc-foot">
+              <span class="mc-score">score 2</span>
+              <span class="chip chip--spam" data-verdict="friend">Spam</span>
+              <span class="chip chip--wrong" data-wrong="friend">Wrong</span>
+            </span>
+          </button>
+
+          <button class="mailcard" type="button" data-email="spamA" aria-pressed="false">
+            <span class="mc-top">
+              <span class="mc-from">winner@prize-claim-desk.example</span>
+            </span>
+            <span class="mc-subject">You won a prize!</span>
+            <span class="mc-snippet">Congratulations, you have won a prize in our weekly draw. Claim it here: bit.ly/claim-now</span>
+            <span class="mc-foot">
+              <span class="mc-score">score 3</span>
+              <span class="chip chip--spam" data-verdict="spamA">Spam</span>
+              <span class="chip chip--wrong" data-wrong="spamA" hidden>Wrong</span>
+            </span>
+          </button>
+
+          <button class="mailcard" type="button" data-email="legitB" aria-pressed="false">
+            <span class="mc-top">
+              <span class="mc-from">ms.nour@school.example</span>
+            </span>
+            <span class="mc-subject">Project deadline</span>
+            <span class="mc-snippet">Adam, the programming project is due Sunday. Bring the flowchart printed.</span>
+            <span class="mc-foot">
+              <span class="mc-score">score 0</span>
+              <span class="chip chip--inbox" data-verdict="legitB">Inbox</span>
+              <span class="chip chip--wrong" data-wrong="legitB" hidden>Wrong</span>
+            </span>
+          </button>
+
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="stage-head">
+            <p class="stage-subject" id="stage-subject">YOU WON IN OUR SHUFFLE!</p>
+            <p class="stage-meta">
+              <span>From <b id="stage-from">definitlyNOT.a.scammer@example.com</b></span>
+              <span id="stage-contact">Not in your contacts</span>
+            </p>
+          </div>
+          <p class="stage-body" id="stage-body">Dear customer, we would like to inform you that you won a free Macbook in our shuffle!
+open this link to claim your gift: itsdefinitlynotascamwebsiteandwewontstealyourdata.example !!
+
+Your's, NOT a scammer :)</p>
+
+          <ul class="rules" id="rules">
+            <li class="rule" data-rule="1">
+              <span class="rule-code">R1</span>
+              <span class="rule-what">Sender is not in your contacts</span>
+              <span class="rule-pts">0</span>
+            </li>
+            <li class="rule" data-rule="2">
+              <span class="rule-code">R2</span>
+              <span class="rule-what">Subject mentions a prize</span>
+              <span class="rule-pts">0</span>
+            </li>
+            <li class="rule" data-rule="3">
+              <span class="rule-code">R3</span>
+              <span class="rule-what">Link looks shortened</span>
+              <span class="rule-pts">0</span>
+            </li>
+          </ul>
+
+          <div class="scoreline">
+            <p class="score" aria-live="polite">Score <b id="score">0</b> of 3 rules</p>
+            <p class="stamp" id="stamp" aria-live="polite">Inbox</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cutoff">
+        <div class="cutoff-row">
+          <label for="cutoff"><span class="strong">Cutoff</span> <span class="note">(a score this high or higher means spam)</span></label>
+          <output class="cutoff-out" id="cutoff-out" for="cutoff">2</output>
+        </div>
+        <input type="range" id="cutoff" min="1" max="4" step="1" value="2" aria-describedby="cutoff-caption">
+        <div class="scale" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+        <p class="caption" id="cutoff-caption">Cutoff 3 gets three of these four right, and the one it misses is the scam. Cutoff 1 also gets three, but it misses Ibrahim. Same number of right answers, completely different mistake.</p>
+        <p class="note" id="cutoff-summary" aria-live="polite">At cutoff 2: 2 of 4 classified correctly.</p>
+      </div>
+    </section>
+
+    <!-- ============ 2. CONCEPT ============ -->
+    <section class="panel reveal">
+      <span class="label">THE CONCEPT</span>
+      <h2>What is artificial intelligence (AI)?</h2>
+      <p>Artificial intelligence (AI) is the field of building systems that perform tasks usually associated with human intelligence, such as understanding language or recognising patterns. Sorting spam is a problem with more than one solution. This page starts with traditional programming.</p>
+    </section>
+
+    <!-- ============ 3. THE SAME SPAM PROBLEM ============ -->
+    <section class="panel reveal">
+      <span class="label">THE SAME SPAM PROBLEM</span>
+      <h2>The rules, written by hand</h2>
+      <p>A spam filter tries to separate unwanted emails from messages a reader wants to keep. In this example, the programmer sets the conditions and the cutoff by hand. There is no model to train.</p>
+
+<pre><code><span class="cm"># three clues, one point each</span>
+score = <span class="num">0</span>
+<span class="kw">if</span> sender_not_in_contacts:   score += <span class="num">1</span>
+<span class="kw">if</span> subject_mentions_prize:   score += <span class="num">1</span>
+<span class="kw">if</span> link_looks_shortened:     score += <span class="num">1</span>
+
+<span class="kw">if</span> score &gt;= CUTOFF: <span class="kw">return</span> <span class="str">"spam"</span>
+<span class="kw">return</span> <span class="str">"not spam"</span></code></pre>
+
+      <p class="note">Toy rules, not a real spam filter. A single clue is not enough to mark an email as spam, which is why the cutoff sits at 2 by default.</p>
+
+      <div class="examples">
+        <div class="mini">
+          <h3>Email A: "You won a prize!"</h3>
+          <p>An unknown sender, a prize in the subject line, and a shortened link.</p>
+        </div>
+        <div class="mini">
+          <h3>Email B: "Project deadline"</h3>
+          <p>A teacher who is already in the contact list, and no links.</p>
+        </div>
+      </div>
+      <p class="note">Under these rules, Email A scores 3 and goes to spam. Email B scores 0 and stays in the inbox. Two emails is not a test, so the next section adds the two that matter.</p>
+    </section>
+
+    <!-- ============ 4. CASE FILE: ADAM'S WRITING ============ -->
+    <section class="panel reveal" id="casefile">
+      <span class="label">STUDENT WORK · WHERE RULES BREAK</span>
+      <h2>Case file: where the rules break</h2>
+
+      <div class="casefile">
+
+        <p>In the traditional programming style, some emails may bypass the filters completely, such as:</p>
+
+        <article class="msg">
+          <p class="msg-subject">YOU WON IN OUR SHUFFLE!</p>
+          <dl class="msg-meta">
+            <div><dt>Sender</dt><dd>definitlyNOT.a.scammer@example.com</dd></div>
+            <div><dt>Status</dt><dd><mark class="pill">Not In Contacts</mark></dd></div>
+            <div><dt>Topic</dt><dd>CONGRATS YOU WON!!</dd></div>
+          </dl>
+          <p class="msg-body">Dear customer, we would like to inform you that you won a free Macbook in our shuffle!
+open this link to claim your gift: itsdefinitlynotascamwebsiteandwewontstealyourdata.example !!</p>
+          <p class="msg-sign">Your's, NOT a scammer :)</p>
+
+          <div class="sees">
+            <h4>What the rules see</h4>
+            <ul>
+              <li><span>R1 sender not in contacts: yes</span><span class="pts">+1</span></li>
+              <li><span>R2 subject mentions a prize: no, it says "won" and "gift"</span><span class="pts zero">0</span></li>
+              <li><span>R3 link looks shortened: no, 56 characters</span><span class="pts zero">0</span></li>
+            </ul>
+            <p class="total">Score 1 · below the cutoff of 2 · INBOX</p>
+          </div>
+        </article>
+
+        <p>Such email can easily get past the traditional rules that spam filters are made of, which may lead to the user getting spam messages or scammed, and that's where an ML spam filter would be needed to stop the scammer.</p>
+
+        <p>In other cases a normal email can be blocked because of incorrectly made or shallow rules, such as:</p>
+
+        <article class="msg">
+          <p class="msg-subject">I JUST WON A <mark class="pill">PRIZE</mark> AT SCHOOL!!</p>
+          <dl class="msg-meta">
+            <div><dt>Sender</dt><dd>ibrahim.mohamed@example.com</dd></div>
+            <div><dt>Status</dt><dd>In Contacts</dd></div>
+            <div><dt>Topic</dt><dd>School Event!</dd></div>
+          </dl>
+          <p class="msg-body">Hey Adam! I just won a <mark class="pill">prize</mark> at school!
+We had a big event and after i participated i won a <mark class="pill">prize</mark>! Its still available for the whole week so hurry up and sign in!!!
+all details are in this link: <mark class="pill">SchoolPage.example</mark></p>
+
+          <div class="sees">
+            <h4>What the rules see</h4>
+            <ul>
+              <li><span>R1 sender not in contacts: no, Ibrahim is a contact</span><span class="pts zero">0</span></li>
+              <li><span>R2 subject mentions a prize: yes</span><span class="pts">+1</span></li>
+              <li><span>R3 link looks shortened: yes, SchoolPage.example is 13 characters</span><span class="pts">+1</span></li>
+            </ul>
+            <p class="total">Score 2 · at the cutoff of 2 · SPAM</p>
+          </div>
+        </article>
+
+        <p>This email will get blocked with the traditional rules that a spam filter is made of, although it's not spam, so that's another reason why an ML spam filter would be more useful.</p>
+
+        <p>This demonstration shows that some emails can get flagged for spam although they're normal emails, and other spam emails can find a backdoor and enter your inbox.</p>
+
+      </div>
+    </section>
+
+    <!-- ============ 5. FLOWCHART ============ -->
+    <section class="panel reveal" id="flow">
+      <span class="label">INPUT → BUILD → CHECK → OUTPUT</span>
+      <h2>Classification flowchart</h2>
+      <p class="note">The two flowcharts use the same four stages. Compare what the programmer does at each stage.</p>
+      <ol class="diagram">
+        <li class="step">
+          <span class="num">Input</span>
+          <h3>Receive an email</h3>
+          <p>Read the sender, subject line and links.</p>
+          <p class="action"><strong>Programmer:</strong> Decides which clues to check.</p>
+        </li>
+        <li class="step">
+          <span class="num">Build</span>
+          <h3>Write the rules</h3>
+          <p>Give each matching condition one point. Choose the cutoff.</p>
+          <p class="action"><strong>Programmer:</strong> Writes each condition and sets the cutoff.</p>
+        </li>
+        <li class="step">
+          <span class="num">Check</span>
+          <h3>Run the rules and check the results</h3>
+          <p>Add up the points and try the rules on emails with known labels.</p>
+          <p class="action"><strong>Programmer:</strong> Checks mistakes and revises the rules if needed.</p>
+        </li>
+        <li class="step">
+          <span class="num">Output</span>
+          <h3>Classify the email</h3>
+          <p>A score at or above the cutoff means spam; anything lower means not spam.</p>
+          <p class="action"><strong>Programmer:</strong> Checks for errors after the filter is in use.</p>
+          <div class="outputs"><span>Spam</span><span>Not spam</span></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ 6. STUDENT WORK ============ -->
+    <section class="panel reveal">
+      <span class="label">STUDENT WORK</span>
+      <h2>Write your analysis</h2>
+
+      <div class="yourturn">
+        <span class="yt-tag">Your turn</span>
+        <strong>The programmer's role</strong>
+        <p>Pick a rule or cutoff you would change after seeing a mistake, and explain the trade-off.</p>
+        <p class="fill">Your answer goes here.</p>
+      </div>
+    </section>
+
+    <!-- ============ 7. RESEARCH ============ -->
+    <section class="panel reveal">
+      <span class="label">RESEARCH</span>
+      <h2>Starting sources</h2>
+      <ul class="refs">
+        <li><a href="https://www.ibm.com/think/topics/artificial-intelligence">IBM: What is artificial intelligence?</a></li>
+      </ul>
+      <div class="yourturn">
+        <span class="yt-tag">Your turn</span>
+        <strong>Sources</strong>
+        <p>Add a source you read and say which claim it supports.</p>
+        <p class="fill">Your source and the claim it supports go here.</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Project 3 · AI, ML, DL and GenAI</span>
+    <a class="next" href="ml.html">Task 2: Machine learning<span aria-hidden="true"> →</span></a>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
