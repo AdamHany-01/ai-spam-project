@@ -79,7 +79,9 @@
       <h2>The rules, written by hand</h2>
       <p>A spam filter tries to separate unwanted emails from messages a reader wants to keep. In this example, the programmer sets the conditions and the cutoff by hand. There is no model to train.</p>
 
-<pre><code><span class="cm"># three clues, one point each</span>
+<pre><code>CUTOFF = <span class="num">2</span>      <span class="cm"># raise it and fewer emails get blocked</span>
+
+<span class="cm"># three clues, one point each</span>
 score = <span class="num">0</span>
 <span class="kw">if</span> sender_not_in_contacts:   score += <span class="num">1</span>
 <span class="kw">if</span> subject_mentions_prize:   score += <span class="num">1</span>
