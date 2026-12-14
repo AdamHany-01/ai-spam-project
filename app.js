@@ -173,153 +173,133 @@
   }
 
   /* =========================================================
-     Task 1: inspector + cutoff
+     Task 1: the stage (gate + piles)
      ========================================================= */
 
-  var stage = document.getElementById('stage');
-  if (stage) {
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.mailcard'));
-    var rulesEls = Array.prototype.slice.call(document.querySelectorAll('#rules .rule'));
-    var scoreEl = document.getElementById('score');
-    var scoreLine = document.querySelector('.scoreline .score');
-    var stampEl = document.getElementById('stamp');
-    var slider = document.getElementById('cutoff');
-    var cutoffOut = document.getElementById('cutoff-out');
-    var summaryEl = document.getElementById('cutoff-summary');
-    var stageSubject = document.getElementById('stage-subject');
-    var stageFrom = document.getElementById('stage-from');
-    var stageContact = document.getElementById('stage-contact');
-    var stageBody = document.getElementById('stage-body');
+  var field = document.getElementById('field');
+  if (field) {
+    var gate = document.getElementById('gate');
+    var gateValue = document.getElementById('gate-value');
+    var inboxBody = field.querySelector('[data-pile="inbox"]');
+    var spamBody = field.querySelector('[data-pile="spam"]');
+    var summary = document.getElementById('cutoff-summary');
+    var cutoff = 2;
+    var cards = {};
 
-    var RULE_TEXT = [
-      'Sender is not in your contacts',
-      'Subject mentions a prize',
-      'Link looks shortened'
-    ];
-
-    var timers = [];
-    var selected = null;
-
-    function clearTimers() {
-      timers.forEach(clearTimeout);
-      timers = [];
-    }
-    function later(fn, ms) {
-      if (REDUCED) { fn(); return; }
-      timers.push(setTimeout(fn, ms));
+    function buildCard(id) {
+      var e = EMAILS[id];
+      var card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = '<p class="c-subject"></p><p class="c-from"></p>' +
+        '<div class="c-foot"><span class="c-score"></span>' +
+        '<span class="chip" data-verdict></span><span class="c-wrong">wrong</span></div>';
+      card.querySelector('.c-subject').textContent = e.subject;
+      card.querySelector('.c-from').textContent = e.from;
+      card.querySelector('.c-score').textContent = 'score ' + scoreOf(id);
+      card.addEventListener('pointermove', function (ev) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((ev.clientX - r.left) / r.width * 100) + '%');
+        card.style.setProperty('--my', ((ev.clientY - r.top) / r.height * 100) + '%');
+      });
+      return card;
     }
 
-    function verdictFor(id, cutoff) {
-      return scoreOf(id) >= cutoff ? 'spam' : 'inbox';
-    }
+    Object.keys(EMAILS).forEach(function (id) { cards[id] = buildCard(id); });
 
-    function setStamp(verdict, animate) {
-      stampEl.textContent = verdict === 'spam' ? 'Spam' : 'Inbox';
-      stampEl.className = 'stamp ' + verdict;
-      if (!animate || REDUCED) {
-        stampEl.classList.add('show');
-        return;
-      }
-      void stampEl.offsetWidth;
-      stampEl.classList.add('show');
-    }
+    function verdictOf(id) { return scoreOf(id) >= cutoff ? 'spam' : 'inbox'; }
 
-    function paintCards() {
-      var cutoff = Number(slider.value);
+    function place(animate) {
+      var first = {};
+      Object.keys(cards).forEach(function (id) { first[id] = cards[id].getBoundingClientRect(); });
+
+      var inbox = [], spam = [];
+      Object.keys(EMAILS).forEach(function (id) {
+        var v = verdictOf(id);
+        (v === 'spam' ? spam : inbox).push(id);
+        var chip = cards[id].querySelector('[data-verdict]');
+        chip.textContent = v === 'spam' ? 'Spam' : 'Inbox';
+        chip.className = 'chip chip--' + v;
+        cards[id].classList.toggle('is-wrong', v !== EMAILS[id].truth);
+      });
+      inbox.sort(function (x, y) { return scoreOf(y) - scoreOf(x); });
+      spam.sort(function (x, y) { return scoreOf(y) - scoreOf(x); });
+      inbox.forEach(function (id) { inboxBody.appendChild(cards[id]); });
+      spam.forEach(function (id) { spamBody.appendChild(cards[id]); });
+      field.querySelector('[data-count="inbox"]').textContent = inbox.length;
+      field.querySelector('[data-count="spam"]').textContent = spam.length;
+
       var right = 0;
-      cards.forEach(function (card) {
-        var id = card.getAttribute('data-email');
-        var verdict = verdictFor(id, cutoff);
-        var chip = card.querySelector('[data-verdict]');
-        var wrong = card.querySelector('[data-wrong]');
-        var isRight = verdict === EMAILS[id].truth;
-        if (isRight) right += 1;
+      Object.keys(EMAILS).forEach(function (id) { if (verdictOf(id) === EMAILS[id].truth) right += 1; });
+      summary.textContent = 'At cutoff ' + cutoff + ': ' + right + ' of 4 classified correctly.';
 
-        var nextClass = 'chip chip--' + verdict;
-        if (chip.textContent.toLowerCase() !== verdict) {
-          chip.classList.remove('flip');
-          void chip.offsetWidth;
-          if (!REDUCED) chip.classList.add('flip');
-        }
-        chip.className = nextClass;
-        chip.textContent = verdict === 'spam' ? 'Spam' : 'Inbox';
-        wrong.hidden = isRight;
-      });
-      summaryEl.textContent = 'At cutoff ' + cutoff + ': ' + right + ' of 4 classified correctly.';
-      if (selected) setStamp(verdictFor(selected, cutoff), true);
+      if (animate && !REDUCED) {
+        Object.keys(cards).forEach(function (id) {
+          var c = cards[id], f = first[id], l = c.getBoundingClientRect();
+          var dx = f.left - l.left, dy = f.top - l.top;
+          if (!dx && !dy) return;
+          c.style.transition = 'none';
+          c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+          requestAnimationFrame(function () {
+            c.style.transition = '';
+            c.style.transform = '';
+          });
+        });
+      }
     }
 
-    function runScan(id) {
-      clearTimers();
-      selected = id;
-      var email = EMAILS[id];
-      var cutoff = Number(slider.value);
-
-      cards.forEach(function (c) {
-        c.setAttribute('aria-pressed', String(c.getAttribute('data-email') === id));
-      });
-
-      stageSubject.textContent = email.subject;
-      stageFrom.textContent = email.from;
-      stageContact.textContent = email.contact;
-      stageBody.textContent = email.body;
-
-      rulesEls.forEach(function (el, i) {
-        el.className = 'rule';
-        el.querySelector('.rule-what').innerHTML =
-          RULE_TEXT[i] + '<span class="rule-found">waiting</span>';
-        el.querySelector('.rule-pts').textContent = '0';
-      });
-      scoreEl.textContent = '0';
-      stampEl.className = 'stamp';
-      stampEl.textContent = '';
-      scoreLine.setAttribute('aria-label', 'Checking email ' + email.subject);
-
-      stage.classList.remove('scanning');
-      void stage.offsetWidth;
-      if (!REDUCED) stage.classList.add('scanning');
-
-      var running = 0;
-
-      email.rules.forEach(function (rule, i) {
-        later(function () {
-          var el = rulesEls[i];
-          el.classList.add('on', rule.hit ? 'hit' : 'miss');
-          el.querySelector('.rule-found').textContent = rule.found;
-          el.querySelector('.rule-pts').textContent = rule.hit ? '+1' : '0';
-          if (rule.hit) {
-            running += 1;
-            scoreEl.textContent = String(running);
-            scoreLine.classList.remove('tick');
-            void scoreLine.offsetWidth;
-            if (!REDUCED) scoreLine.classList.add('tick');
-          }
-        }, REDUCED ? 0 : 260 + i * 430);
-      });
-
-      later(function () {
-        setStamp(verdictFor(id, cutoff), true);
-        scoreLine.setAttribute('aria-label',
-          'Score ' + scoreOf(id) + ' of 3. Cutoff ' + cutoff + '. Verdict: ' +
-          (verdictFor(id, cutoff) === 'spam' ? 'spam' : 'inbox') + '.');
-        stage.classList.remove('scanning');
-      }, REDUCED ? 0 : 260 + email.rules.length * 430 + 120);
+    function setCutoff(n, animate) {
+      cutoff = Math.min(4, Math.max(1, n));
+      gateValue.textContent = cutoff;
+      gate.setAttribute('aria-valuenow', String(cutoff));
+      gate.setAttribute('aria-valuetext', 'Cutoff ' + cutoff);
+      gate.style.setProperty('--p', String((4 - cutoff) / 3));
+      gate.style.setProperty('--q', String((cutoff - 1) / 3));
+      place(animate);
     }
 
-    cards.forEach(function (card) {
-      card.addEventListener('click', function () {
-        runScan(card.getAttribute('data-email'));
+    gate.addEventListener('keydown', function (ev) {
+      var k = ev.key;
+      if (k === 'ArrowUp' || k === 'ArrowRight') { setCutoff(cutoff + 1, true); ev.preventDefault(); }
+      else if (k === 'ArrowDown' || k === 'ArrowLeft') { setCutoff(cutoff - 1, true); ev.preventDefault(); }
+      else if (k === 'Home') { setCutoff(1, true); ev.preventDefault(); }
+      else if (k === 'End') { setCutoff(4, true); ev.preventDefault(); }
+    });
+
+    var rail = gate.querySelector('.gate-rail');
+    var dragging = false;
+    function fromPointer(ev) {
+      var r = rail.getBoundingClientRect();
+      var vertical = r.height > r.width;
+      var t = vertical ? 1 - (ev.clientY - r.top) / r.height : (ev.clientX - r.left) / r.width;
+      t = Math.min(1, Math.max(0, t));
+      setCutoff(Math.round(1 + t * 3), true);
+    }
+    gate.addEventListener('pointerdown', function (ev) {
+      dragging = true;
+      gate.classList.add('dragging');
+      if (gate.setPointerCapture) gate.setPointerCapture(ev.pointerId);
+      fromPointer(ev);
+      ev.preventDefault();
+    });
+    gate.addEventListener('pointermove', function (ev) { if (dragging) fromPointer(ev); });
+    gate.addEventListener('pointerup', function () { dragging = false; gate.classList.remove('dragging'); });
+    gate.addEventListener('pointercancel', function () { dragging = false; gate.classList.remove('dragging'); });
+
+    setCutoff(2, false);
+
+    if (!REDUCED) {
+      var k = 0;
+      Object.keys(cards).forEach(function (id) {
+        var c = cards[id];
+        c.style.opacity = '0';
+        c.style.transform = 'translateY(10px)';
+        setTimeout(function () {
+          c.style.transition = 'opacity .4s ease, transform .5s cubic-bezier(.2,1.12,.32,1)';
+          c.style.opacity = '1';
+          c.style.transform = '';
+        }, 140 + (k++) * 110);
       });
-    });
-
-    slider.addEventListener('input', function () {
-      cutoffOut.textContent = slider.value;
-      paintCards();
-    });
-
-    cutoffOut.textContent = slider.value;
-    paintCards();
-    runScan('scam');
+    }
   }
 
   /* =========================================================
