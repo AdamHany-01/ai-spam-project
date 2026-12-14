@@ -33,117 +33,36 @@
 
   <div class="wrap sheet">
 
-    <!-- ============ 1. INSPECTOR ============ -->
+    <!-- ============ 1. THE STAGE ============ -->
     <section class="panel reveal" id="filter">
       <span class="label">THE FILTER</span>
       <h2>Run the filter yourself</h2>
-      <p class="note">Pick an email. Three hand-written rules check it one at a time, and the score adds up. Then the cutoff decides: spam, or inbox.</p>
+      <p class="note">Every email carries its score. Drag the cutoff gate and the emails move to whichever side it puts them on.</p>
 
-      <div class="inspector">
-        <div class="inbox" role="group" aria-label="Inbox: four emails">
-
-          <button class="mailcard" type="button" data-email="scam" aria-pressed="false">
-            <span class="mc-top">
-              <span class="mc-from">definitlyNOT.a.scammer@example.com</span>
-            </span>
-            <span class="mc-subject">YOU WON IN OUR SHUFFLE!</span>
-            <span class="mc-snippet">Dear customer, we would like to inform you that you won a free Macbook in our shuffle!</span>
-            <span class="mc-foot">
-              <span class="mc-score">score 1</span>
-              <span class="chip chip--inbox" data-verdict="scam">Inbox</span>
-              <span class="chip chip--wrong" data-wrong="scam" hidden>Wrong</span>
-            </span>
-          </button>
-
-          <button class="mailcard" type="button" data-email="friend" aria-pressed="false">
-            <span class="mc-top">
-              <span class="mc-from">ibrahim.mohamed@example.com</span>
-            </span>
-            <span class="mc-subject">I JUST WON A PRIZE AT SCHOOL!!</span>
-            <span class="mc-snippet">Hey Adam! I just won a prize at school! We had a big event and after i participated i won a prize!</span>
-            <span class="mc-foot">
-              <span class="mc-score">score 2</span>
-              <span class="chip chip--spam" data-verdict="friend">Spam</span>
-              <span class="chip chip--wrong" data-wrong="friend">Wrong</span>
-            </span>
-          </button>
-
-          <button class="mailcard" type="button" data-email="spamA" aria-pressed="false">
-            <span class="mc-top">
-              <span class="mc-from">winner@prize-claim-desk.example</span>
-            </span>
-            <span class="mc-subject">You won a prize!</span>
-            <span class="mc-snippet">Congratulations, you have won a prize in our weekly draw. Claim it here: bit.ly/claim-now</span>
-            <span class="mc-foot">
-              <span class="mc-score">score 3</span>
-              <span class="chip chip--spam" data-verdict="spamA">Spam</span>
-              <span class="chip chip--wrong" data-wrong="spamA" hidden>Wrong</span>
-            </span>
-          </button>
-
-          <button class="mailcard" type="button" data-email="legitB" aria-pressed="false">
-            <span class="mc-top">
-              <span class="mc-from">ms.nour@school.example</span>
-            </span>
-            <span class="mc-subject">Project deadline</span>
-            <span class="mc-snippet">Adam, the programming project is due Sunday. Bring the flowchart printed.</span>
-            <span class="mc-foot">
-              <span class="mc-score">score 0</span>
-              <span class="chip chip--inbox" data-verdict="legitB">Inbox</span>
-              <span class="chip chip--wrong" data-wrong="legitB" hidden>Wrong</span>
-            </span>
-          </button>
-
+      <div class="field" id="field">
+        <div class="pile">
+          <p class="pile-head"><span class="chip chip--inbox">Inbox</span><span class="pile-count" data-count="inbox">0</span></p>
+          <div class="pile-body" data-pile="inbox"></div>
         </div>
 
-        <div class="stage" id="stage">
-          <div class="stage-head">
-            <p class="stage-subject" id="stage-subject">YOU WON IN OUR SHUFFLE!</p>
-            <p class="stage-meta">
-              <span>From <b id="stage-from">definitlyNOT.a.scammer@example.com</b></span>
-              <span id="stage-contact">Not in your contacts</span>
-            </p>
-          </div>
-          <p class="stage-body" id="stage-body">Dear customer, we would like to inform you that you won a free Macbook in our shuffle!
-open this link to claim your gift: itsdefinitlynotascamwebsiteandwewontstealyourdata.example !!
+        <div class="gate" id="gate" role="slider" tabindex="0"
+             aria-label="Cutoff: the score at which an email counts as spam"
+             aria-valuemin="1" aria-valuemax="4" aria-valuenow="2" aria-valuetext="Cutoff 2">
+          <span class="gate-label">Cutoff</span>
+          <span class="gate-value" id="gate-value">2</span>
+          <span class="gate-rail"><span class="gate-knob"></span></span>
+          <span class="gate-hint">drag</span>
+        </div>
 
-Your's, NOT a scammer :)</p>
-
-          <ul class="rules" id="rules">
-            <li class="rule" data-rule="1">
-              <span class="rule-code">R1</span>
-              <span class="rule-what">Sender is not in your contacts</span>
-              <span class="rule-pts">0</span>
-            </li>
-            <li class="rule" data-rule="2">
-              <span class="rule-code">R2</span>
-              <span class="rule-what">Subject mentions a prize</span>
-              <span class="rule-pts">0</span>
-            </li>
-            <li class="rule" data-rule="3">
-              <span class="rule-code">R3</span>
-              <span class="rule-what">Link looks shortened</span>
-              <span class="rule-pts">0</span>
-            </li>
-          </ul>
-
-          <div class="scoreline">
-            <p class="score" aria-live="polite">Score <b id="score">0</b> of 3 rules</p>
-            <p class="stamp" id="stamp" aria-live="polite">Inbox</p>
-          </div>
+        <div class="pile">
+          <p class="pile-head"><span class="chip chip--spam">Spam</span><span class="pile-count" data-count="spam">0</span></p>
+          <div class="pile-body" data-pile="spam"></div>
         </div>
       </div>
 
-      <div class="cutoff">
-        <div class="cutoff-row">
-          <label for="cutoff"><span class="strong">Cutoff</span> <span class="note">(a score this high or higher means spam)</span></label>
-          <output class="cutoff-out" id="cutoff-out" for="cutoff">2</output>
-        </div>
-        <input type="range" id="cutoff" min="1" max="4" step="1" value="2" aria-describedby="cutoff-caption">
-        <div class="scale" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
-        <p class="caption" id="cutoff-caption">Cutoff 3 gets three of these four right, and the one it misses is the scam. Cutoff 1 also gets three, but it misses Ibrahim. Same number of right answers, completely different mistake.</p>
-        <p class="note" id="cutoff-summary" aria-live="polite">At cutoff 2: 2 of 4 classified correctly.</p>
-      </div>
+      <p class="caption" id="cutoff-caption">Cutoff 3 gets three of these four right, and the one it misses is the scam. Cutoff 1 also gets three, but it misses Ibrahim. Same number of right answers, completely different mistake.</p>
+      <p class="note" id="cutoff-summary" aria-live="polite">At cutoff 2: 2 of 4 classified correctly.</p>
+      <noscript><p class="note">The interactive filter needs JavaScript. The two emails Adam wrote about are below in the case file.</p></noscript>
     </section>
 
     <!-- ============ 2. CONCEPT ============ -->
