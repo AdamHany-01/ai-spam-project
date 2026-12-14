@@ -945,3 +945,8 @@ main, .sitebar, .foot { position: relative; z-index: 1; }
   .flow-pin { position: static; }
   .step { opacity: 1 !important; transform: none !important; }
 }
+
+/* keep the fixed sound button off the last line of content on phones */
+@media (max-width: 760px) {
+  body { padding-bottom: 3.5rem; }
+}
