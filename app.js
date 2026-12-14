@@ -314,6 +314,10 @@
       spam.forEach(function (id) { spamBody.appendChild(cards[id]); });
       field.querySelector('[data-count="inbox"]').textContent = inbox.length;
       field.querySelector('[data-count="spam"]').textContent = spam.length;
+      var gateIn = field.querySelector('[data-gate-count="inbox"]');
+      var gateSpam = field.querySelector('[data-gate-count="spam"]');
+      if (gateIn) gateIn.textContent = inbox.length;
+      if (gateSpam) gateSpam.textContent = spam.length;
 
       var right = 0;
       Object.keys(EMAILS).forEach(function (id) { if (verdictOf(id) === EMAILS[id].truth) right += 1; });
