@@ -13,6 +13,7 @@
 <header class="sitebar">
   <div class="wrap">
     <span class="brand">Spam Filter Lab</span>
+    <span class="draft">Working draft</span>
     <nav class="tabs" aria-label="Project pages">
       <a href="index.html" aria-current="page">Task 1 · Rules</a>
       <a href="ml.html">Task 2 · ML</a>
@@ -127,7 +128,7 @@ open this link to claim your gift: itsdefinitlynotascamwebsiteandwewontstealyour
             <ul>
               <li><span>R1 sender not in contacts: yes</span><span class="pts">+1</span></li>
               <li><span>R2 subject mentions a prize: no, it says "won" and "gift"</span><span class="pts zero">0</span></li>
-              <li><span>R3 link looks shortened: no, 56 characters</span><span class="pts zero">0</span></li>
+              <li><span>R3 link looks shortened: no, 57 characters, past the 20 cut</span><span class="pts zero">0</span></li>
             </ul>
             <p class="total">Score 1 · below the cutoff of 2 · INBOX</p>
           </div>
@@ -153,7 +154,7 @@ all details are in this link: <mark class="pill">SchoolPage.example</mark></p>
             <ul>
               <li><span>R1 sender not in contacts: no, Ibrahim is a contact</span><span class="pts zero">0</span></li>
               <li><span>R2 subject mentions a prize: yes</span><span class="pts">+1</span></li>
-              <li><span>R3 link looks shortened: yes, SchoolPage.example is 13 characters</span><span class="pts">+1</span></li>
+              <li><span>R3 link looks shortened: yes, SchoolPage.example is 18 characters, under the 20 cut</span><span class="pts">+1</span></li>
             </ul>
             <p class="total">Score 2 · at the cutoff of 2 · SPAM</p>
           </div>
