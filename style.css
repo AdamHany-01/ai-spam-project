@@ -875,6 +875,7 @@ main, .sitebar, .foot { position: relative; z-index: 1; }
 .gate-knob { position: absolute; left: 50%; top: calc(var(--p) * 100%); transform: translate(-50%,-50%); width: 26px; height: 26px; border-radius: 50%; background: var(--ink); border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--line-2), 0 6px 18px rgba(0,0,0,.6); transition: top .18s cubic-bezier(.2,1.3,.4,1); }
 .gate:focus-visible { outline: 3px solid var(--green); outline-offset: 8px; border-radius: 12px; }
 .gate.dragging .gate-knob { transition: none; }
+.gate-counts { display: none; }
 
 @media (max-width: 40rem) {
   /* phones: the gate leaves the reflowing column and pins above both piles,
@@ -885,11 +886,32 @@ main, .sitebar, .foot { position: relative; z-index: 1; }
     position: sticky; top: 0; z-index: 6;
     flex-direction: row; justify-content: center; align-items: center; gap: .5rem;
     min-width: 0;
-    padding: .6rem .3rem;
+    padding: .55rem .35rem;
     background: rgba(10,13,17,.95);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
+  /* the two counts sit either side of the rail so they never scroll away */
+  .gate:not(.gate--train) {
+    display: grid;
+    grid-template-columns: auto minmax(5rem, 1fr) auto;
+    grid-template-areas: "label value hint" "inbox rail spam";
+    align-items: center;
+    gap: .2rem .5rem;
+  }
+  .gate:not(.gate--train) .gate-label { grid-area: label; }
+  .gate:not(.gate--train) .gate-value { grid-area: value; font-size: 1.15rem; }
+  .gate:not(.gate--train) .gate-hint { grid-area: hint; justify-self: end; }
+  .gate:not(.gate--train) .gate-rail { grid-area: rail; width: 100%; max-width: none; min-width: 0; }
+  .gate-counts { display: none; }
+  .gate:not(.gate--train) .gate-counts {
+    display: inline-flex; align-items: center; gap: .35rem;
+    font-family: var(--mono); font-size: .66rem; color: var(--muted);
+  }
+  .gate:not(.gate--train) .gate-counts b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .gate-counts--inbox { grid-area: inbox; }
+  .gate-counts--spam { grid-area: spam; justify-self: end; }
+  .gate-counts .chip { font-size: .55rem; padding: .08rem .3rem; letter-spacing: .06em; }
   .gate-rail { flex: 1 1 6rem; width: auto; max-width: 11rem; min-width: 5rem; height: 10px; background: linear-gradient(90deg, var(--green), var(--amber), var(--red)); }
   .gate-knob { left: calc(var(--q) * 100%); top: 50%; width: 30px; height: 30px; transition: left .18s cubic-bezier(.2,1.3,.4,1); }
 }
