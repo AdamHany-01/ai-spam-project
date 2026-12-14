@@ -23,7 +23,7 @@
       rules: [
         { hit: true,  found: 'definitlyNOT.a.scammer@example.com is unknown' },
         { hit: false, found: 'no prize word. It says won and gift' },
-        { hit: false, found: 'the link is 56 characters, not a shortener' }
+        { hit: false, found: 'the link is 57 characters, past the 20 cut' }
       ]
     },
     friend: {
@@ -35,7 +35,7 @@
       rules: [
         { hit: false, found: 'Ibrahim is in your contacts' },
         { hit: true,  found: 'the subject says PRIZE' },
-        { hit: true,  found: 'SchoolPage.example is 13 characters' }
+        { hit: true,  found: 'SchoolPage.example is 18 characters, under the 20 cut' }
       ]
     },
     spamA: {
