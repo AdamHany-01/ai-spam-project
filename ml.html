@@ -1,19 +1,189 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Spam filtering with machine learning | Project 3</title><link rel="stylesheet" href="style.css"></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Spam filtering with machine learning | Project 3</title>
+<meta name="description" content="Task 2: the same spam problem, solved by a model that learns from labelled examples instead of hand-written rules.">
+<link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header class="sitebar"><div class="wrap"><span class="brand">Spam Filter Lab</span><nav class="tabs" aria-label="Project pages"><a href="index.html">Task 1 · Rules</a><a href="ml.html" aria-current="page">Task 2 · ML</a></nav></div></header>
+
+<header class="sitebar">
+  <div class="wrap">
+    <span class="brand">Spam Filter Lab</span>
+    <nav class="tabs" aria-label="Project pages">
+      <a href="index.html">Task 1 · Rules</a>
+      <a href="ml.html" aria-current="page">Task 2 · ML</a>
+    </nav>
+  </div>
+</header>
+
 <main>
-<header class="hero"><div class="wrap"><div class="kicker"><span>PROJECT 3 / TASK 2</span><span class="tag">WORKING DRAFT</span></div><h1>Spam filtering with machine learning</h1><p class="lede">Same problem, different approach: what if the filter learns from examples instead of following a list of hand-written rules?</p><a class="jump" href="#flow">See the flowchart <span aria-hidden="true">↓</span></a></div></header>
-<div class="wrap sheet">
-<section class="panel"><span class="label">THE CONCEPT</span><h2>What is machine learning (ML)?</h2><p>Machine learning (ML) is a branch of AI. A model learns patterns from data and uses them to make predictions or find structure in new examples.</p><div class="pair"><div class="mini"><h3>Supervised learning</h3><p>Learns from examples with labels, such as emails marked “spam” or “not spam”.</p></div><div class="mini"><h3>Unsupervised learning</h3><p>Looks for patterns in unlabelled data, such as grouping emails by similar topics.</p></div></div><p class="note">Finding groups does not automatically tell you which group is spam. The classifier on this page uses supervised learning.</p></section>
-<section class="panel"><span class="label">THE SAME SPAM PROBLEM</span><h2>Reuse the same emails as labelled examples</h2><p>Label Email A as spam and Email B as not spam. These two examples illustrate what a label is. No model was trained and no accuracy was measured for this draft.</p><div class="examples"><div class="mini"><h3>Email A: “You won a prize!”</h3><p>An unknown sender, a prize in the subject line, and a shortened link.</p></div><div class="mini"><h3>Email B: “Project deadline”</h3><p>A teacher who is already in the contact list, and no links.</p></div></div></section>
-<section class="panel" id="flow"><span class="label">INPUT → BUILD → CHECK → OUTPUT</span><h2>Classification flowchart</h2><p class="note">The two flowcharts use the same four stages. Compare what the programmer does at each stage.</p><ol class="diagram"><li class="step"><span class="num">Input</span><h3>Collect and label emails</h3><p>Gather examples of spam and regular email that you are allowed to use.</p><p class="action"><strong>Programmer:</strong> Labels each example as spam or not spam.</p></li>
-<li class="step"><span class="num">Build</span><h3>Split the data and train a model</h3><p>Hold back a separate test set. Train the model only on the training emails and their labels.</p><p class="action"><strong>Programmer:</strong> Chooses how to represent each email and trains the model.</p></li>
-<li class="step"><span class="num">Check</span><h3>Test on emails the model has not seen</h3><p>Compare predictions to the labels in the held-out test set.</p><p class="action"><strong>Programmer:</strong> Measures performance and inspects the mistakes.</p></li>
-<li class="step"><span class="num">Output</span><h3>Classify a new email</h3><p>The model uses the patterns it learned to predict the class.</p><p class="action"><strong>Programmer:</strong> Checks for errors after the model is in use.</p><div class="outputs"><span>Spam</span><span>Not spam</span></div></li></ol></section>
-<section class="panel"><span class="label">STUDENT WORK</span><h2>Write your analysis</h2><aside class="todo"><strong>YOUR TURN · Data quality</strong><p>Give an example of a wrong label or a missing type of email in the training data, and explain how it could affect classification.</p></aside><aside class="todo"><strong>YOUR TURN · How the programmer’s role changes</strong><p>Compare one decision the programmer makes when writing rules with one decision they make when preparing data or testing the model.</p></aside><aside class="todo"><strong>YOUR TURN · Your answer to the research question</strong><p>How much does the programmer’s role change when solving the same problem? Use both examples and save the final team conclusion for the combined site.</p></aside></section>
-<section class="panel"><span class="label">RESEARCH</span><h2>Starting sources</h2><ul class="refs"><li><a href="https://www.ibm.com/think/topics/machine-learning">IBM: What is machine learning?</a></li><li><a href="https://www.ibm.com/think/topics/supervised-vs-unsupervised-learning">IBM: Supervised vs. unsupervised learning</a></li></ul><aside class="todo"><strong>YOUR TURN · Sources</strong><p>Add a source you read and say which claim it supports.</p></aside></section>
-</div></main>
-<footer class="foot"><div class="wrap"><span>Project 3 · AI, ML, DL and GenAI</span><a class="next" href="index.html">Task 1: Explicit rules<span aria-hidden="true"> →</span></a></div></footer>
-</body></html>
+
+  <header class="hero">
+    <div class="wrap">
+      <p class="kicker"><span>PROJECT 3 / TASK 2</span><span class="tag">MACHINE LEARNING</span></p>
+      <h1>Spam filtering with machine learning</h1>
+      <p class="lede">Same problem, different approach: what if the filter learns from examples instead of following a list of hand-written rules?</p>
+      <a class="jump" href="#train">Train the model <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <div class="wrap sheet">
+
+    <!-- ============ 1. CONCEPT ============ -->
+    <section class="panel reveal">
+      <span class="label">THE CONCEPT</span>
+      <h2>What is machine learning (ML)?</h2>
+      <p>Machine learning (ML) is a branch of AI. A model learns patterns from data and uses them to make predictions or find structure in new examples.</p>
+      <div class="pair">
+        <div class="mini">
+          <h3>Supervised learning</h3>
+          <p>Learns from examples with labels, such as emails marked "spam" or "not spam".</p>
+        </div>
+        <div class="mini">
+          <h3>Unsupervised learning</h3>
+          <p>Looks for patterns in unlabelled data, such as grouping emails by similar topics.</p>
+        </div>
+      </div>
+      <p class="note">Finding groups does not automatically tell you which group is spam. The classifier on this page uses supervised learning.</p>
+    </section>
+
+    <!-- ============ 2. THE SAME SPAM PROBLEM ============ -->
+    <section class="panel reveal" id="train">
+      <span class="label">THE SAME SPAM PROBLEM</span>
+      <h2>Reuse the same emails as labelled examples</h2>
+      <p>The four emails from Task 1 come back, this time with a label on each one. A label is the answer the model is allowed to learn from. These four examples are the whole training set.</p>
+
+      <div class="examples">
+        <div class="mini">
+          <h3>YOU WON IN OUR SHUFFLE!</h3>
+          <p>definitlyNOT.a.scammer@example.com</p>
+          <p><span class="chip chip--spam">Spam</span></p>
+        </div>
+        <div class="mini">
+          <h3>You won a prize!</h3>
+          <p>winner@prize-claim-desk.example</p>
+          <p><span class="chip chip--spam">Spam</span></p>
+        </div>
+        <div class="mini">
+          <h3>I JUST WON A PRIZE AT SCHOOL!!</h3>
+          <p>ibrahim.mohamed@example.com</p>
+          <p><span class="chip chip--inbox">Not spam</span></p>
+        </div>
+        <div class="mini">
+          <h3>Project deadline</h3>
+          <p>ms.nour@school.example</p>
+          <p><span class="chip chip--inbox">Not spam</span></p>
+        </div>
+      </div>
+      <p class="note">Two of these are spam and two are not. Nothing about a sender's address is used here. The model only reads the words.</p>
+
+      <div class="trainbar">
+        <button class="btn" type="button" id="train-btn">Train the model</button>
+        <button class="btn btn--ghost" type="button" id="reset-btn" hidden>Reset</button>
+        <span class="note" id="train-status">Not trained yet.</span>
+      </div>
+
+      <div class="progress" aria-hidden="true"><i id="train-progress"></i></div>
+      <p class="trainstep" id="train-step" aria-live="polite">Press train and the model reads the four labels.</p>
+
+      <div class="weights" id="weights" aria-label="Word weights the model learned"></div>
+
+      <div class="results" id="results" aria-live="polite"></div>
+
+      <p class="note" id="train-caveat" hidden>Four examples is not enough to trust a model. Look at the words it picked up: "open", "inform", "details". Those mean nothing on their own. It only found them because they happened to appear in one email and not the other. A real filter trains on thousands of emails, and it still makes mistakes.</p>
+    </section>
+
+    <!-- ============ 3. FLOWCHART ============ -->
+    <section class="panel reveal" id="flow">
+      <span class="label">INPUT → BUILD → CHECK → OUTPUT</span>
+      <h2>Classification flowchart</h2>
+      <p class="note">The two flowcharts use the same four stages. Compare what the programmer does at each stage.</p>
+      <ol class="diagram">
+        <li class="step">
+          <span class="num">Input</span>
+          <h3>Collect and label emails</h3>
+          <p>Gather examples of spam and regular email that you are allowed to use.</p>
+          <p class="action"><strong>Programmer:</strong> Labels each example as spam or not spam.</p>
+        </li>
+        <li class="step">
+          <span class="num">Build</span>
+          <h3>Split the data and train a model</h3>
+          <p>Hold back a separate test set. Train the model only on the training emails and their labels.</p>
+          <p class="action"><strong>Programmer:</strong> Chooses how to represent each email and trains the model.</p>
+        </li>
+        <li class="step">
+          <span class="num">Check</span>
+          <h3>Test on emails the model has not seen</h3>
+          <p>Compare predictions to the labels in the held-out test set.</p>
+          <p class="action"><strong>Programmer:</strong> Measures performance and inspects the mistakes.</p>
+        </li>
+        <li class="step">
+          <span class="num">Output</span>
+          <h3>Classify a new email</h3>
+          <p>The model uses the patterns it learned to predict the class.</p>
+          <p class="action"><strong>Programmer:</strong> Checks for errors after the model is in use.</p>
+          <div class="outputs"><span>Spam</span><span>Not spam</span></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ 4. STUDENT WORK ============ -->
+    <section class="panel reveal">
+      <span class="label">STUDENT WORK</span>
+      <h2>Write your analysis</h2>
+
+      <div class="yourturn">
+        <span class="yt-tag">Your turn</span>
+        <strong>Data quality</strong>
+        <p>Give an example of a wrong label or a missing type of email in the training data, and explain how it could affect classification.</p>
+        <p class="fill">Your answer goes here.</p>
+      </div>
+
+      <div class="yourturn">
+        <span class="yt-tag">Your turn</span>
+        <strong>How the programmer's role changes</strong>
+        <p>Compare one decision the programmer makes when writing rules with one decision they make when preparing data or testing the model.</p>
+        <p class="fill">Your answer goes here.</p>
+      </div>
+
+      <div class="yourturn">
+        <span class="yt-tag">Your turn</span>
+        <strong>Your answer to the research question</strong>
+        <p>How much does the programmer's role change when solving the same problem? Use both examples and save the final team conclusion for the combined site.</p>
+        <p class="fill">Your answer goes here.</p>
+      </div>
+    </section>
+
+    <!-- ============ 5. RESEARCH ============ -->
+    <section class="panel reveal">
+      <span class="label">RESEARCH</span>
+      <h2>Starting sources</h2>
+      <ul class="refs">
+        <li><a href="https://www.ibm.com/think/topics/machine-learning">IBM: What is machine learning?</a></li>
+        <li><a href="https://www.ibm.com/think/topics/supervised-vs-unsupervised-learning">IBM: Supervised vs. unsupervised learning</a></li>
+      </ul>
+      <div class="yourturn">
+        <span class="yt-tag">Your turn</span>
+        <strong>Sources</strong>
+        <p>Add a source you read and say which claim it supports.</p>
+        <p class="fill">Your source and the claim it supports go here.</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Project 3 · AI, ML, DL and GenAI</span>
+    <a class="next" href="index.html">Task 1: Explicit rules<span aria-hidden="true"> →</span></a>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
