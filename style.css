@@ -959,3 +959,13 @@ main, .sitebar, .foot { position: relative; z-index: 1; }
   }
   .sound-dot { width: 9px; height: 9px; }
 }
+
+/* the working-draft pill in the header */
+.draft {
+  font-family: var(--mono); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase;
+  color: #f0b429; border: 1px dashed rgba(240,180,41,.55); border-radius: 999px;
+  padding: .22rem .55rem; margin-left: .7rem; white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .draft { font-size: .55rem; padding: .18rem .45rem; margin-left: .5rem; }
+}
