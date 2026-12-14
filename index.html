@@ -42,7 +42,7 @@
       <div class="field" id="field">
         <div class="pile">
           <p class="pile-head"><span class="chip chip--inbox">Inbox</span><span class="pile-count" data-count="inbox">0</span></p>
-          <div class="pile-body" data-pile="inbox"></div>
+          <div class="pile-body" data-pile="inbox" data-empty="nothing here"></div>
         </div>
 
         <div class="gate" id="gate" role="slider" tabindex="0"
@@ -56,12 +56,12 @@
 
         <div class="pile">
           <p class="pile-head"><span class="chip chip--spam">Spam</span><span class="pile-count" data-count="spam">0</span></p>
-          <div class="pile-body" data-pile="spam"></div>
+          <div class="pile-body" data-pile="spam" data-empty="nothing here"></div>
         </div>
       </div>
 
-      <p class="caption" id="cutoff-caption">Cutoff 3 gets three of these four right, and the one it misses is the scam. Cutoff 1 also gets three, but it misses Ibrahim. Same number of right answers, completely different mistake.</p>
       <p class="note" id="cutoff-summary" aria-live="polite">At cutoff 2: 2 of 4 classified correctly.</p>
+      <p class="caption" id="cutoff-caption">Cutoff 3 gets three of these four right, and the one it misses is the scam. Cutoff 1 also gets three, but it misses Ibrahim. Same number of right answers, completely different mistake.</p>
       <noscript><p class="note">The interactive filter needs JavaScript. The two emails Adam wrote about are below in the case file.</p></noscript>
     </section>
 
@@ -167,11 +167,12 @@ all details are in this link: <mark class="pill">SchoolPage.example</mark></p>
     </section>
 
     <!-- ============ 5. FLOWCHART ============ -->
-    <section class="panel reveal" id="flow">
-      <span class="label">INPUT → BUILD → CHECK → OUTPUT</span>
-      <h2>Classification flowchart</h2>
-      <p class="note">The two flowcharts use the same four stages. Compare what the programmer does at each stage.</p>
-      <ol class="diagram">
+    <section class="flow" id="flow">
+      <div class="flow-pin">
+        <span class="label">INPUT → BUILD → CHECK → OUTPUT</span>
+        <h2>Classification flowchart</h2>
+        <p class="note">The two flowcharts use the same four stages. Compare what the programmer does at each stage.</p>
+      <ol class="diagram" id="diagram">
         <li class="step">
           <span class="num">Input</span>
           <h3>Receive an email</h3>
@@ -198,6 +199,7 @@ all details are in this link: <mark class="pill">SchoolPage.example</mark></p>
           <div class="outputs"><span>Spam</span><span>Not spam</span></div>
         </li>
       </ol>
+      </div>
     </section>
 
     <!-- ============ 6. STUDENT WORK ============ -->
@@ -237,6 +239,10 @@ all details are in this link: <mark class="pill">SchoolPage.example</mark></p>
     <a class="next" href="ml.html">Task 2: Machine learning<span aria-hidden="true"> →</span></a>
   </div>
 </footer>
+
+<button class="sound" id="sound" type="button" aria-pressed="false" title="Sound is off">
+  <span class="sound-dot" aria-hidden="true"></span><span class="sound-text">Sound off</span>
+</button>
 
 <script src="app.js"></script>
 </body>
