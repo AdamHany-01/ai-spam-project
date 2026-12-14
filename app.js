@@ -1,6 +1,6 @@
-/* Spam Filter Lab — the two interactions.
-   Task 1: the rule inspector and the cutoff slider.
-   Task 2: the tiny word-scoring model that "trains" on the four labelled emails.
+/* Spam Filter Lab — the interactions for both pages.
+   Task 1: the cutoff gate and the two piles.
+   Task 2: the tiny word-scoring model that trains on the four labelled emails.
    Adam: you never need to edit this file. */
 
 (function () {
@@ -10,7 +10,7 @@
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* =========================================================
-     Shared data: the four emails used on both pages
+     The four emails used on both pages
      ========================================================= */
 
   var EMAILS = {
@@ -69,7 +69,7 @@
   }
 
   /* =========================================================
-     The tiny model for Task 2 (pure, so it can be tested)
+     The tiny model (pure, so it can be tested)
      ========================================================= */
 
   var EXAMPLES = [
@@ -121,11 +121,8 @@
     var index = {};
     weights.forEach(function (w) { index[w.word] = w.weight; });
     var score = 0;
-    var used = [];
-    tokenize(text).forEach(function (t) {
-      if (index[t]) { score += index[t]; used.push(t); }
-    });
-    return { score: score, verdict: score > 0 ? 'spam' : 'inbox', used: used };
+    tokenize(text).forEach(function (t) { if (index[t]) score += index[t]; });
+    return { score: score, verdict: score > 0 ? 'spam' : 'inbox' };
   }
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -137,11 +134,66 @@
   if (typeof document === 'undefined') return;
 
   /* =========================================================
-     Reveal panels as they scroll into view
+     Sound: off unless the reader turns it on
+     ========================================================= */
+
+  var Sound = (function () {
+    var on = false, ctx = null;
+    try { on = window.localStorage.getItem('sfl-sound') === 'on'; } catch (e) {}
+    function audio() {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      if (!ctx) ctx = new C();
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function tone(from, to, dur, type, vol) {
+      if (!on) return;
+      var a = audio();
+      if (!a) return;
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(from, a.currentTime);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, a.currentTime + dur);
+      g.gain.setValueAtTime(0.0001, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(vol, a.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+      o.connect(g);
+      g.connect(a.destination);
+      o.start();
+      o.stop(a.currentTime + dur + 0.03);
+    }
+    return {
+      on: function () { return on; },
+      toggle: function () {
+        on = !on;
+        try { window.localStorage.setItem('sfl-sound', on ? 'on' : 'off'); } catch (e) {}
+        if (on) tone(760, 1180, 0.1, 'triangle', 0.07);
+        return on;
+      },
+      click: function () { tone(1400, 1050, 0.05, 'square', 0.03); },
+      thud: function () { tone(160, 58, 0.18, 'sine', 0.13); }
+    };
+  })();
+
+  var soundBtn = document.getElementById('sound');
+  if (soundBtn) {
+    var paintSound = function () {
+      var on = Sound.on();
+      soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      soundBtn.title = on ? 'Sound is on' : 'Sound is off';
+      soundBtn.querySelector('.sound-text').textContent = on ? 'Sound on' : 'Sound off';
+      soundBtn.classList.toggle('is-on', on);
+    };
+    soundBtn.addEventListener('click', function () { Sound.toggle(); paintSound(); });
+    paintSound();
+  }
+
+  /* =========================================================
+     Panels reveal as they scroll in
      ========================================================= */
 
   var pending = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-
   if (REDUCED) {
     pending.forEach(function (el) { el.classList.add('in'); });
     pending = [];
@@ -173,38 +225,73 @@
   }
 
   /* =========================================================
-     Task 1: the stage (gate + piles)
+     Buttons that lean towards the pointer
+     ========================================================= */
+
+  Array.prototype.forEach.call(document.querySelectorAll('.btn, .jump, .next'), function (el) {
+    el.classList.add('magnet');
+    if (REDUCED) return;
+    el.addEventListener('pointermove', function (ev) {
+      var r = el.getBoundingClientRect();
+      var dx = (ev.clientX - (r.left + r.width / 2)) * 0.14;
+      var dy = (ev.clientY - (r.top + r.height / 2)) * 0.2;
+      dx = Math.max(-6, Math.min(6, dx));
+      dy = Math.max(-5, Math.min(5, dy));
+      el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    });
+    el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+  });
+
+  /* =========================================================
+     One card, used by both pages
+     ========================================================= */
+
+  function makeCard(id, scoreLabel) {
+    var e = EMAILS[id];
+    var card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = '<p class="c-subject"></p><p class="c-from"></p>' +
+      '<div class="c-foot"><span class="c-score"></span>' +
+      '<span class="chip" data-verdict></span><span class="c-wrong">wrong</span></div>';
+    card.querySelector('.c-subject').textContent = e.subject;
+    card.querySelector('.c-from').textContent = e.from;
+    card.querySelector('.c-score').textContent = scoreLabel;
+    card.addEventListener('pointermove', function (ev) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((ev.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--my', ((ev.clientY - r.top) / r.height * 100) + '%');
+    });
+    return card;
+  }
+
+  function settle(card, delay) {
+    if (REDUCED) return;
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(10px)';
+    setTimeout(function () {
+      card.style.transition = 'opacity .4s ease, transform .55s cubic-bezier(.2,1.12,.32,1)';
+      card.style.opacity = '1';
+      card.style.transform = '';
+    }, delay || 0);
+  }
+
+  /* =========================================================
+     Task 1: the cutoff gate
      ========================================================= */
 
   var field = document.getElementById('field');
-  if (field) {
-    var gate = document.getElementById('gate');
+  var gate = document.getElementById('gate');
+  if (field && gate) {
     var gateValue = document.getElementById('gate-value');
     var inboxBody = field.querySelector('[data-pile="inbox"]');
     var spamBody = field.querySelector('[data-pile="spam"]');
     var summary = document.getElementById('cutoff-summary');
-    var cutoff = 2;
     var cards = {};
+    var cutoff = 2;
 
-    function buildCard(id) {
-      var e = EMAILS[id];
-      var card = document.createElement('article');
-      card.className = 'card';
-      card.innerHTML = '<p class="c-subject"></p><p class="c-from"></p>' +
-        '<div class="c-foot"><span class="c-score"></span>' +
-        '<span class="chip" data-verdict></span><span class="c-wrong">wrong</span></div>';
-      card.querySelector('.c-subject').textContent = e.subject;
-      card.querySelector('.c-from').textContent = e.from;
-      card.querySelector('.c-score').textContent = 'score ' + scoreOf(id);
-      card.addEventListener('pointermove', function (ev) {
-        var r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', ((ev.clientX - r.left) / r.width * 100) + '%');
-        card.style.setProperty('--my', ((ev.clientY - r.top) / r.height * 100) + '%');
-      });
-      return card;
-    }
-
-    Object.keys(EMAILS).forEach(function (id) { cards[id] = buildCard(id); });
+    Object.keys(EMAILS).forEach(function (id) {
+      cards[id] = makeCard(id, 'score ' + scoreOf(id));
+    });
 
     function verdictOf(id) { return scoreOf(id) >= cutoff ? 'spam' : 'inbox'; }
 
@@ -248,6 +335,8 @@
     }
 
     function setCutoff(n, animate) {
+      var before = {};
+      Object.keys(EMAILS).forEach(function (id) { before[id] = verdictOf(id); });
       cutoff = Math.min(4, Math.max(1, n));
       gateValue.textContent = cutoff;
       gate.setAttribute('aria-valuenow', String(cutoff));
@@ -255,6 +344,11 @@
       gate.style.setProperty('--p', String((4 - cutoff) / 3));
       gate.style.setProperty('--q', String((cutoff - 1) / 3));
       place(animate);
+      var moved = Object.keys(EMAILS).filter(function (id) { return before[id] !== verdictOf(id); });
+      if (moved.length) {
+        Sound.thud();
+        moved.forEach(function (_, i) { setTimeout(Sound.click, 120 + i * 90); });
+      }
     }
 
     gate.addEventListener('keydown', function (ev) {
@@ -286,137 +380,173 @@
     gate.addEventListener('pointercancel', function () { dragging = false; gate.classList.remove('dragging'); });
 
     setCutoff(2, false);
-
-    if (!REDUCED) {
-      var k = 0;
-      Object.keys(cards).forEach(function (id) {
-        var c = cards[id];
-        c.style.opacity = '0';
-        c.style.transform = 'translateY(10px)';
-        setTimeout(function () {
-          c.style.transition = 'opacity .4s ease, transform .5s cubic-bezier(.2,1.12,.32,1)';
-          c.style.opacity = '1';
-          c.style.transform = '';
-        }, 140 + (k++) * 110);
-      });
-    }
+    var k = 0;
+    Object.keys(cards).forEach(function (id) { settle(cards[id], 140 + (k++) * 110); });
   }
 
   /* =========================================================
-     Task 2: train the model
+     Task 2: train the model, then let it sort the same emails
      ========================================================= */
 
   var trainBtn = document.getElementById('train-btn');
   if (trainBtn) {
-    var resetBtn = document.getElementById('reset-btn');
-    var statusEl = document.getElementById('train-status');
+    var field2 = document.getElementById('field');
+    var inbox2 = field2.querySelector('[data-pile="inbox"]');
+    var spam2 = field2.querySelector('[data-pile="spam"]');
+    var accEl = document.getElementById('train-acc');
     var stepEl = document.getElementById('train-step');
     var barEl = document.getElementById('train-progress');
     var weightsEl = document.getElementById('weights');
-    var resultsEl = document.getElementById('results');
     var caveatEl = document.getElementById('train-caveat');
+    var hintEl = document.getElementById('train-hint');
 
     var weights = buildModel(EXAMPLES);
-    var predictions = EXAMPLES.map(function (ex) {
+    var preds = {};
+    EXAMPLES.forEach(function (ex) {
       var out = classify(ex.text + ' ' + ex.subject, weights);
-      return {
-        id: ex.id, subject: ex.subject, score: out.score,
-        verdict: out.verdict, truth: ex.label, correct: out.verdict === ex.label
-      };
+      preds[ex.id] = { score: out.score, verdict: out.verdict, truth: ex.label };
     });
-    var maxAbs = predictions.reduce(function (m, p) { return Math.max(m, Math.abs(p.score)); }, 1);
+    var modelCards = {};
+    var timers = [];
+    var trained = false;
 
-    var tTimers = [];
-    function tLater(fn, ms) {
+    function later(fn, ms) {
       if (REDUCED) { fn(); return; }
-      tTimers.push(setTimeout(fn, ms));
+      timers.push(setTimeout(fn, ms));
     }
-    function tClear() { tTimers.forEach(clearTimeout); tTimers = []; }
+    function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
     function reset() {
-      tClear();
+      clearTimers();
+      trained = false;
+      Object.keys(modelCards).forEach(function (id) { modelCards[id].remove(); });
+      modelCards = {};
+      inbox2.innerHTML = '';
+      spam2.innerHTML = '';
       weightsEl.innerHTML = '';
-      resultsEl.innerHTML = '';
       barEl.style.width = '0%';
+      accEl.textContent = '0/4';
       stepEl.textContent = 'Press train and the model reads the four labels.';
-      statusEl.textContent = 'Not trained yet.';
       caveatEl.hidden = true;
+      hintEl.textContent = 'press';
       trainBtn.disabled = false;
-      resetBtn.hidden = true;
+      trainBtn.textContent = 'Train';
+      field2.querySelector('[data-count="inbox"]').textContent = '0';
+      field2.querySelector('[data-count="spam"]').textContent = '0';
     }
 
-    function showWeights() {
-      weightsEl.innerHTML = '';
-      weights.slice(0, 14).forEach(function (w, i) {
-        var chip = document.createElement('span');
-        chip.className = 'wchip ' + (w.weight > 0 ? 'up' : 'down');
-        chip.textContent = (w.word.length > 14 ? w.word.slice(0, 12) + '…' : w.word) +
-          ' ' + (w.weight > 0 ? '+' : '−') + Math.abs(w.weight);
-        chip.title = w.word;
-        weightsEl.appendChild(chip);
-        tLater(function () { chip.classList.add('in'); }, 40 * i);
+    function sortModel() {
+      var inbox = [], spam = [];
+      Object.keys(preds).forEach(function (id) {
+        var p = preds[id];
+        (p.verdict === 'spam' ? spam : inbox).push(id);
+        var chip = modelCards[id].querySelector('[data-verdict]');
+        chip.textContent = p.verdict === 'spam' ? 'Spam' : 'Inbox';
+        chip.className = 'chip chip--' + p.verdict;
+        modelCards[id].classList.toggle('is-wrong', p.verdict !== p.truth);
       });
-    }
-
-    function showResults() {
-      resultsEl.innerHTML = '';
-      predictions.forEach(function (p, i) {
-        var row = document.createElement('div');
-        row.className = 'result';
-        var width = Math.round((Math.abs(p.score) / maxAbs) * 100);
-        row.innerHTML =
-          '<div><p class="r-subject"></p><div class="bar"><i class="' +
-          (p.verdict === 'spam' ? 'pos' : 'neg') + '"></i></div></div>' +
-          '<span class="sc">' + (p.score > 0 ? '+' : '') + p.score + '</span>' +
-          '<span class="chip chip--' + p.verdict + '">' +
-          (p.verdict === 'spam' ? 'Spam' : 'Not spam') + '</span>';
-        row.querySelector('.r-subject').textContent = p.subject;
-        resultsEl.appendChild(row);
-        tLater(function () {
-          row.classList.add('on');
-          row.querySelector('.bar i').style.width = width + '%';
-        }, 200 * i);
+      var byScore = function (a, b) { return Math.abs(preds[b].score) - Math.abs(preds[a].score); };
+      inbox.sort(byScore);
+      spam.sort(byScore);
+      inbox.forEach(function (id, i) {
+        inbox2.appendChild(modelCards[id]);
+        settle(modelCards[id], 80 + i * 150);
+        setTimeout(Sound.thud, 90 + i * 150);
       });
+      spam.forEach(function (id, i) {
+        spam2.appendChild(modelCards[id]);
+        settle(modelCards[id], 80 + i * 150);
+        setTimeout(Sound.thud, 90 + i * 150);
+      });
+      field2.querySelector('[data-count="inbox"]').textContent = inbox.length;
+      field2.querySelector('[data-count="spam"]').textContent = spam.length;
     }
 
     trainBtn.addEventListener('click', function () {
-      tClear();
+      if (trained) return;
+      clearTimers();
+      trained = true;
       trainBtn.disabled = true;
-      resetBtn.hidden = false;
-      weightsEl.innerHTML = '';
-      resultsEl.innerHTML = '';
-      barEl.style.width = '0%';
-      caveatEl.hidden = true;
+      trainBtn.textContent = 'Training';
+      hintEl.textContent = 'working';
 
-      tLater(function () {
+      Object.keys(EMAILS).forEach(function (id) {
+        var p = preds[id];
+        modelCards[id] = makeCard(id, 'model ' + (p.score > 0 ? '+' : '') + p.score);
+      });
+
+      later(function () {
         barEl.style.width = '15%';
         stepEl.textContent = 'Reading the four labels: spam, spam, not spam, not spam.';
-        statusEl.textContent = 'Training…';
       }, 0);
-      tLater(function () {
+      later(function () {
         barEl.style.width = '45%';
         stepEl.textContent = 'Counting every word in the spam emails and in the inbox emails.';
       }, 700);
-      tLater(function () {
+      later(function () {
         barEl.style.width = '72%';
         stepEl.textContent = 'Scoring the words: a word that only shows up in spam gets a plus, a word that only shows up in normal email gets a minus.';
-        showWeights();
+        weightsEl.innerHTML = '';
+        weights.slice(0, 14).forEach(function (w, i) {
+          var chip = document.createElement('span');
+          chip.className = 'wchip ' + (w.weight > 0 ? 'up' : 'down');
+          chip.textContent = (w.word.length > 14 ? w.word.slice(0, 12) + '…' : w.word) +
+            ' ' + (w.weight > 0 ? '+' : '−') + Math.abs(w.weight);
+          chip.title = w.word;
+          weightsEl.appendChild(chip);
+          setTimeout(function () { chip.classList.add('in'); Sound.click(); }, 40 * i);
+        });
       }, 1400);
-      tLater(function () {
+      later(function () {
         barEl.style.width = '100%';
         stepEl.textContent = 'Now the model reads the same four emails and guesses.';
-        showResults();
-      }, 2200);
-      tLater(function () {
-        var right = predictions.filter(function (p) { return p.correct; }).length;
+        sortModel();
+      }, 2300);
+      later(function () {
+        var right = Object.keys(preds).filter(function (id) { return preds[id].verdict === preds[id].truth; }).length;
+        accEl.textContent = right + '/4';
         stepEl.textContent = 'Trained. ' + right + ' of 4 emails classified correctly.';
-        statusEl.textContent = 'Trained on 4 examples.';
+        hintEl.textContent = '';
         caveatEl.hidden = false;
-      }, 3100);
+        trainBtn.textContent = 'Trained';
+        Sound.thud();
+      }, 3400);
     });
+  }
 
-    resetBtn.addEventListener('click', reset);
-    reset();
+  /* =========================================================
+     The flowchart takes over as the reader scrolls
+     ========================================================= */
+
+  var flow = document.getElementById('flow');
+  var diagram = document.getElementById('diagram');
+  if (flow && diagram) {
+    var steps = Array.prototype.slice.call(diagram.querySelectorAll('.step'));
+    var wide = window.matchMedia('(min-width: 41rem)');
+    var updateFlow = function () {
+      if (!wide.matches) {
+        steps.forEach(function (s) { s.classList.remove('is-active', 'is-past'); });
+        return;
+      }
+      var box = flow.getBoundingClientRect();
+      var room = flow.offsetHeight - window.innerHeight;
+      var p = room > 0 ? Math.min(1, Math.max(0, -box.top / room)) : 0;
+      var idx = Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999));
+      steps.forEach(function (s, i) {
+        s.classList.toggle('is-active', i === idx);
+        s.classList.toggle('is-past', i < idx);
+      });
+      diagram.style.setProperty('--flow-progress', String(p));
+    };
+    var flowQueued = false;
+    var onFlowScroll = function () {
+      if (flowQueued) return;
+      flowQueued = true;
+      setTimeout(function () { flowQueued = false; updateFlow(); }, 60);
+    };
+    window.addEventListener('scroll', onFlowScroll, { passive: true });
+    window.addEventListener('resize', onFlowScroll);
+    updateFlow();
   }
 
 })();
