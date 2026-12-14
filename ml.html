@@ -81,10 +81,23 @@
       </div>
       <p class="note">Two of these are spam and two are not. Nothing about a sender's address is used here. The model only reads the words.</p>
 
-      <div class="trainbar">
-        <button class="btn" type="button" id="train-btn">Train the model</button>
-        <button class="btn btn--ghost" type="button" id="reset-btn" hidden>Reset</button>
-        <span class="note" id="train-status">Not trained yet.</span>
+      <div class="field" id="field">
+        <div class="pile">
+          <p class="pile-head"><span class="chip chip--inbox">Inbox</span><span class="pile-count" data-count="inbox">0</span></p>
+          <div class="pile-body" data-pile="inbox" data-empty="waiting for the model"></div>
+        </div>
+
+        <div class="gate gate--train">
+          <span class="gate-label">Model</span>
+          <button class="btn" type="button" id="train-btn">Train</button>
+          <span class="gate-value" id="train-acc">0/4</span>
+          <span class="gate-hint" id="train-hint">press</span>
+        </div>
+
+        <div class="pile">
+          <p class="pile-head"><span class="chip chip--spam">Spam</span><span class="pile-count" data-count="spam">0</span></p>
+          <div class="pile-body" data-pile="spam" data-empty="waiting for the model"></div>
+        </div>
       </div>
 
       <div class="progress" aria-hidden="true"><i id="train-progress"></i></div>
@@ -92,43 +105,44 @@
 
       <div class="weights" id="weights" aria-label="Word weights the model learned"></div>
 
-      <div class="results" id="results" aria-live="polite"></div>
-
-      <p class="note" id="train-caveat" hidden>Four examples is not enough to trust a model. Look at the words it picked up: "open", "inform", "details". Those mean nothing on their own. It only found them because they happened to appear in one email and not the other. A real filter trains on thousands of emails, and it still makes mistakes.</p>
+      <p class="note" id="train-caveat" hidden>Four examples is not enough to trust a model. Look at the words it picked up: "claim", "details", "hurry". Those mean nothing on their own. It only found them because they happened to appear in one email and not the other. A real filter trains on thousands of emails, and it still makes mistakes.</p>
+      <noscript><p class="note">The training demo needs JavaScript.</p></noscript>
     </section>
 
     <!-- ============ 3. FLOWCHART ============ -->
-    <section class="panel reveal" id="flow">
-      <span class="label">INPUT → BUILD → CHECK → OUTPUT</span>
-      <h2>Classification flowchart</h2>
-      <p class="note">The two flowcharts use the same four stages. Compare what the programmer does at each stage.</p>
-      <ol class="diagram">
-        <li class="step">
-          <span class="num">Input</span>
-          <h3>Collect and label emails</h3>
-          <p>Gather examples of spam and regular email that you are allowed to use.</p>
-          <p class="action"><strong>Programmer:</strong> Labels each example as spam or not spam.</p>
-        </li>
-        <li class="step">
-          <span class="num">Build</span>
-          <h3>Split the data and train a model</h3>
-          <p>Hold back a separate test set. Train the model only on the training emails and their labels.</p>
-          <p class="action"><strong>Programmer:</strong> Chooses how to represent each email and trains the model.</p>
-        </li>
-        <li class="step">
-          <span class="num">Check</span>
-          <h3>Test on emails the model has not seen</h3>
-          <p>Compare predictions to the labels in the held-out test set.</p>
-          <p class="action"><strong>Programmer:</strong> Measures performance and inspects the mistakes.</p>
-        </li>
-        <li class="step">
-          <span class="num">Output</span>
-          <h3>Classify a new email</h3>
-          <p>The model uses the patterns it learned to predict the class.</p>
-          <p class="action"><strong>Programmer:</strong> Checks for errors after the model is in use.</p>
-          <div class="outputs"><span>Spam</span><span>Not spam</span></div>
-        </li>
-      </ol>
+    <section class="flow" id="flow">
+      <div class="flow-pin">
+        <span class="label">INPUT → BUILD → CHECK → OUTPUT</span>
+        <h2>Classification flowchart</h2>
+        <p class="note">The two flowcharts use the same four stages. Compare what the programmer does at each stage.</p>
+        <ol class="diagram" id="diagram">
+          <li class="step">
+            <span class="num">Input</span>
+            <h3>Collect and label emails</h3>
+            <p>Gather examples of spam and regular email that you are allowed to use.</p>
+            <p class="action"><strong>Programmer:</strong> Labels each example as spam or not spam.</p>
+          </li>
+          <li class="step">
+            <span class="num">Build</span>
+            <h3>Split the data and train a model</h3>
+            <p>Hold back a separate test set. Train the model only on the training emails and their labels.</p>
+            <p class="action"><strong>Programmer:</strong> Chooses how to represent each email and trains the model.</p>
+          </li>
+          <li class="step">
+            <span class="num">Check</span>
+            <h3>Test on emails the model has not seen</h3>
+            <p>Compare predictions to the labels in the held-out test set.</p>
+            <p class="action"><strong>Programmer:</strong> Measures performance and inspects the mistakes.</p>
+          </li>
+          <li class="step">
+            <span class="num">Output</span>
+            <h3>Classify a new email</h3>
+            <p>The model uses the patterns it learned to predict the class.</p>
+            <p class="action"><strong>Programmer:</strong> Checks for errors after the model is in use.</p>
+            <div class="outputs"><span>Spam</span><span>Not spam</span></div>
+          </li>
+        </ol>
+      </div>
     </section>
 
     <!-- ============ 4. STUDENT WORK ============ -->
@@ -183,6 +197,10 @@
     <a class="next" href="index.html">Task 1: Explicit rules<span aria-hidden="true"> →</span></a>
   </div>
 </footer>
+
+<button class="sound" id="sound" type="button" aria-pressed="false" title="Sound is off">
+  <span class="sound-dot" aria-hidden="true"></span><span class="sound-text">Sound off</span>
+</button>
 
 <script src="app.js"></script>
 </body>
