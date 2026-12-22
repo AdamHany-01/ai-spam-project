@@ -265,6 +265,8 @@
   }
 
   function settle(card, delay) {
+    /* cards appear in place: nothing to fade in, nothing to miss */
+    return;
     if (REDUCED) return;
     card.style.opacity = '0';
     card.style.transform = 'translateY(10px)';
