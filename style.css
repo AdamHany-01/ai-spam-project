@@ -531,10 +531,6 @@ pre .str { color: #6fe0a4; }
   padding-top: .7rem;
 }
 .step .action strong { color: var(--green); }
-.step.is-active {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px var(--green-soft);
-}
 .outputs { display: flex; gap: .4rem; margin-top: .8rem; flex-wrap: wrap; }
 .outputs span {
   font-family: var(--mono);
