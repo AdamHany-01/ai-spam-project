@@ -16,3 +16,7 @@ The email examples are made up for illustration. Do not describe them as test re
 When your teammates have their pages ready, link them in the navigation and agree on the final team conclusion.
 
 The `noindex` tag asks search engines not to index the site. It is not a password and it is not a privacy setting: anyone with the link can open it.
+
+## Credits
+
+Adam Hany, group Neuron. Task 1 and Task 2 of the project.
